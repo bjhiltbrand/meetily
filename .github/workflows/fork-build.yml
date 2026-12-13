@@ -160,6 +160,16 @@ jobs:
           cd frontend
           pnpm install --frozen-lockfile
 
+      - name: Tolerate Google font URLs without an extension
+        # Google Fonts sometimes returns URLs with no file extension, which crashes Next 14's
+        # font loader ("Cannot read properties of null (reading '1')"). It always requests woff2.
+        shell: bash
+        working-directory: frontend
+        run: |
+          LOADER=node_modules/next/dist/compiled/@next/font/dist/google/loader.js
+          sed -i 's/\.exec(googleFontFileUrl)\[1\]/.exec(googleFontFileUrl)?.[1] ?? "woff2"/' "$LOADER"
+          grep -q '?? "woff2"' "$LOADER" || echo "::warning::next/font loader changed; the extension workaround was not applied"
+
       - name: Build llama-helper sidecar (CPU-only)
         shell: pwsh
         run: |
@@ -287,6 +297,16 @@ jobs:
         run: |
           cd frontend
           pnpm install --frozen-lockfile
+
+      - name: Tolerate Google font URLs without an extension
+        # Google Fonts sometimes returns URLs with no file extension, which crashes Next 14's
+        # font loader ("Cannot read properties of null (reading '1')"). It always requests woff2.
+        shell: bash
+        working-directory: frontend
+        run: |
+          LOADER=node_modules/next/dist/compiled/@next/font/dist/google/loader.js
+          sed -i 's/\.exec(googleFontFileUrl)\[1\]/.exec(googleFontFileUrl)?.[1] ?? "woff2"/' "$LOADER"
+          grep -q '?? "woff2"' "$LOADER" || echo "::warning::next/font loader changed; the extension workaround was not applied"
 
       - name: Build llama-helper sidecar (CPU-only)
         run: |
